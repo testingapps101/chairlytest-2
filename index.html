@@ -1,34 +1,75 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chairly for Barbers</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Chairly for Barbers</title>
 <style>
-:root{--bg:#f4f3f0;--c:#fff;--ink:#111214;--m:#6c7077;--l:#e6e4df;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-@media(prefers-color-scheme:dark){:root{--bg:#0b0c0e;--c:#16181b;--ink:#f3f2ee;--m:#8f949b;--l:#25282c}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}button,input,textarea{font:inherit}
+:root{--bg:#f4f3f0;--c:#fff;--ink:#111214;--m:#6c7077;--l:#e6e4df;--hi:#0ea5a0;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0c0e;--c:#16181b;--ink:#f3f2ee;--m:#8f949b;--l:#25282c;--hi:#2dd4bf}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none}
+button,input,textarea{font:inherit;touch-action:manipulation}input,textarea{font-size:16px;-webkit-user-select:text;user-select:text}
 .w{max-width:560px;margin:auto;padding:14px}.m{color:var(--m)}.card{background:var(--c);border:1px solid var(--l);border-radius:20px;padding:14px;margin-bottom:10px}
-.b{border:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:700;cursor:pointer;display:inline-block}.b.g{background:none;color:var(--ink);border:1px solid var(--l)}.b.s{padding:8px 14px;font-size:13px}
+.b{border:0;background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:99px;font-weight:700;cursor:pointer;display:inline-block;text-align:center}.b.g{background:none;color:var(--ink);border:1px solid var(--l)}.b.s{padding:8px 14px;font-size:13px}.b.full{width:100%}.b:disabled{opacity:.5}
 .ch{border:1px solid var(--l);background:var(--c);color:var(--ink);border-radius:99px;padding:9px 14px;cursor:pointer;margin:0 6px 6px 0}.ch.on{background:var(--ink);color:var(--bg)}
-input,textarea{width:100%;padding:12px;border-radius:14px;border:1px solid var(--l);background:var(--bg);color:var(--ink);margin:4px 0}
+input,textarea{width:100%;padding:13px;border-radius:14px;border:1px solid var(--l);background:var(--c);color:var(--ink);margin:5px 0}
 .r{display:flex;gap:10px;align-items:center}.th{width:64px;height:64px;border-radius:14px;background:#555 center/cover;flex:none;object-fit:cover}
-#t{position:fixed;left:12px;right:12px;top:12px;max-width:536px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:16px;font-weight:600;transform:translateY(-200%);transition:transform .3s;z-index:9}#t.on{transform:none}
+#t{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));max-width:536px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:16px;font-weight:600;transform:translateY(-250%);transition:transform .3s;z-index:9}#t.on{transform:none}
 label.b input{display:none}
+.auth{max-width:380px;margin:10vh auto 0}.logo{font-size:32px;font-weight:800;letter-spacing:-.04em}
+.seg2{display:flex;background:var(--l);border-radius:99px;padding:4px;margin:18px 0 8px}.seg2 button{flex:1;border:0;background:none;color:var(--m);padding:10px;border-radius:99px;font-weight:700}.seg2 .on{background:var(--c);color:var(--ink)}
+#m{min-height:24px;color:#dc2626;font-size:14px;margin:4px 2px}
 </style></head><body><div id="t"></div><div id="app" class="w"><p>Loading…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-window.addEventListener("error",e=>{document.getElementById("app").innerHTML="<h3>Something went wrong</h3><p>"+e.message+"</p>"});
-if(typeof supabase==="undefined")document.getElementById("app").innerHTML="<h3>Can’t load</h3><p>Connect to the internet and reopen the app.</p>";
-const SB=supabase.createClient("https://bomnarlgcaplgbwrcypq.supabase.co","sb_publishable_B6ayFlJdAEmrU4IosA0fxQ_A18hgOhv");let SITE=localStorage.site||"";
+// 1) PASTE YOUR TWO SUPABASE VALUES HERE (inside the quotes, nothing else)
+const SUPABASE_URL="https://bomnarlgcaplgbwrcypq.supabase.co";
+const SUPABASE_KEY="sb_publishable_B6ayFlJdAEmrU4IosA0fxQ_A18hgOhv";
+
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let U,B,tab="b",D={bk:[],ph:[],sv:[]},tt;
+function fail(x){$("#app").innerHTML=`<div class="auth"><div class="logo">chairly.</div><h3>Couldn’t load</h3><p class="m">${esc(x&&x.message||x)}</p><button class="b full" onclick="location.reload()">Try again</button><p></p><button class="b g full" onclick="out()">Log out</button></div>`}
+window.addEventListener("error",e=>fail(e.message));window.addEventListener("unhandledrejection",e=>fail(e.reason));
+if(typeof supabase==="undefined")fail("Connect to the internet and reopen the app.");
+const SB=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let SITE=localStorage.site||"",U,B,ch,tab="b",mode="in",busy=0,A={n:"",e:"",p:""},D={bk:[],ph:[],sv:[]},tt;
 function toast(m){const t=$("#t");t.textContent=m;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",3500)}
-SB.auth.getSession().then(({data})=>{U=data.session?.user;U?start():login()});
-function login(msg=""){$("#app").innerHTML=`<h1>Chairly for Barbers</h1><p class="m">${esc(msg)}</p><input id="n" placeholder="Shop name (sign up only)"><input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Password (6+ characters)"><p><button class="b" onclick="auth(0)">Log in</button> <button class="b g" onclick="auth(1)">Sign up</button></p>`}
-async function auth(up){const e=$("#e").value,p=$("#p").value,n=$("#n").value.trim();let r;
- if(up){if(!n)return login("Enter your shop name");r=await SB.auth.signUp({email:e,password:p,options:{data:{name:n}}});if(!r.error&&!r.data.session)return login("Check your email to confirm, then log in")}
- else r=await SB.auth.signInWithPassword({email:e,password:p});
- if(r.error)return login(r.error.message);U=r.data.user;start()}
+const nice=t=>/invalid login/i.test(t)?"Wrong email or password":/already/i.test(t)?"That email already has an account – log in instead":/failed to fetch|load failed|network/i.test(t)?"Can’t reach the server – check your internet":t;
+
+function login(m=""){
+ $("#app").innerHTML=`<div class="auth"><div class="logo">chairly<span style="color:var(--hi)">.</span></div><p class="m">For barbers</p>
+ <div class="seg2"><button type="button" class="${mode=="in"?"on":""}" onclick="setMode('in')">Log in</button><button type="button" class="${mode=="up"?"on":""}" onclick="setMode('up')">Sign up</button></div>
+ <form onsubmit="return go(event)">${mode=="up"?`<input id="n" placeholder="Shop name" autocomplete="organization" value="${esc(A.n)}">`:""}
+ <input id="e" type="email" inputmode="email" placeholder="Email" autocomplete="email" autocapitalize="none" autocorrect="off" value="${esc(A.e)}">
+ <input id="p" type="password" placeholder="Password (6+ characters)" autocomplete="${mode=="up"?"new-password":"current-password"}" value="${esc(A.p)}">
+ <div id="m">${esc(m)}</div><button id="sb" class="b full" type="submit">${mode=="up"?"Create account":"Log in"}</button></form></div>`}
+function snap(){A.n=$("#n")?$("#n").value:A.n;A.e=$("#e")?$("#e").value:A.e;A.p=$("#p")?$("#p").value:A.p}
+function setMode(m){snap();mode=m;login()}
+function msg(t){busy=0;if($("#m"))$("#m").textContent=t;const b=$("#sb");if(b){b.disabled=false;b.textContent=mode=="up"?"Create account":"Log in"}}
+async function go(ev){ev.preventDefault();if(busy)return false;snap();
+ const e=A.e.trim().toLowerCase(),p=A.p,n=A.n.trim();
+ if(!e||!p){msg("Enter your email and password");return false}
+ if(mode=="up"&&!n){msg("Enter your shop name");return false}
+ if(mode=="up"&&p.length<6){msg("Password needs 6+ characters");return false}
+ busy=1;$("#sb").disabled=true;$("#sb").textContent="Please wait…";$("#m").textContent="";
+ try{let r;
+  if(mode=="up"){r=await SB.auth.signUp({email:e,password:p,options:{data:{name:n}}});
+   if(!r.error&&!r.data.session||r.error&&/already|registered/i.test(r.error.message))r=await SB.auth.signInWithPassword({email:e,password:p})}
+  else r=await SB.auth.signInWithPassword({email:e,password:p});
+  if(r.error)throw r.error;
+  U=r.data.user;busy=0;await start()
+ }catch(x){msg(nice(x.message||String(x)))}
+ return false}
+async function out(){try{await SB.auth.signOut()}catch(x){}if(ch){SB.removeChannel(ch);ch=null}B=null;mode="in";login()}
+
+(async()=>{setTimeout(()=>{if($("#app").textContent.trim()=="Loading…")fail("Taking too long – check your internet.")},10000);
+ try{const{data}=await SB.auth.getSession();if(!data.session)return login();
+  const{data:u,error}=await SB.auth.getUser();
+  if(error){if(error.status>=400&&error.status<500){await SB.auth.signOut();return login()}throw error}
+  U=u.user;await start()}catch(x){fail(x)}})();
+
 async function start(){
  let{data:b}=await SB.from("barbers").select("*").eq("id",U.id).maybeSingle();
- if(!b){const n=U.user_metadata?.name||"My shop";b=(await SB.from("barbers").insert({id:U.id,name:n,slug:n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+U.id.slice(0,4)}).select().single()).data}
- B=b;SB.channel("bk").on("postgres_changes",{event:"INSERT",schema:"public",table:"bookings",filter:"barber_id=eq."+U.id},()=>{toast("🔔 New booking request");load()}).subscribe();load()}
+ if(!b){const n=U.user_metadata?.name||"My shop",slug=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+U.id.slice(0,4);
+  await SB.from("barbers").insert({id:U.id,name:n,slug});b=(await SB.from("barbers").select("*").eq("id",U.id).maybeSingle()).data}
+ if(!b)throw new Error("Couldn’t load your shop. Run the database setup (supabase.sql) again.");
+ B=b;if(!ch)ch=SB.channel("bk").on("postgres_changes",{event:"INSERT",schema:"public",table:"bookings",filter:"barber_id=eq."+U.id},()=>{toast("🔔 New booking request");load()}).subscribe();
+ await load()}
 async function load(){
  D.bk=(await SB.from("bookings").select("*").eq("barber_id",U.id).neq("status","declined").order("day").order("slot")).data||[];
  D.ph=(await SB.from("posts").select("*").eq("barber_id",U.id).order("created_at",{ascending:false})).data||[];
@@ -47,6 +88,6 @@ function render(){
  b:`<h3>Needs your reply (${pend.length})</h3>${pend.map(row).join("")||'<p class="m">All caught up.</p>'}<h3>Confirmed</h3>${conf.map(row).join("")||'<p class="m">Nothing booked yet.</p>'}`,
  p:`<label class="b">＋ Upload photos or videos<input type="file" accept="image/*,video/*" multiple onchange="addPh(this)"></label><h3>Your posts (${D.ph.length})</h3>${D.ph.map(p=>`<div class="card r">${p.kind=="video"?`<video class="th" src="${p.url}" muted></video>`:`<div class="th" style="background-image:url(${p.url})"></div>`}<input value="${esc(p.caption)}" placeholder="Name this post" onchange="up('posts',${p.id},{caption:this.value})"><button class="b g s" onclick="del('posts',${p.id})">×</button></div>`).join("")}`,
  s:`${D.sv.map(s=>`<div class="card"><input value="${esc(s.name)}" onchange="up('services',${s.id},{name:this.value})"><div class="r"><span class="m">£</span><input type="number" value="${s.price}" onchange="up('services',${s.id},{price:+this.value})"><span class="m">min</span><input type="number" value="${s.minutes}" onchange="up('services',${s.id},{minutes:+this.value})"></div><p style="margin:8px 0 0"><label><input type="checkbox" style="width:auto" ${s.active?"checked":""} onchange="up('services',${s.id},{active:this.checked})"> Show on website</label> <button class="b g s" onclick="del('services',${s.id})">Delete</button></p></div>`).join("")}<button class="b" onclick="addSv()">＋ Add a service</button>`,
- f:`<div class="card"><p class="m">Your website address (wherever you host it)</p><input placeholder="https://yoursite.netlify.app" value="${esc(SITE)}" onchange="SITE=this.value.trim().replace(/[/]$/,'');localStorage.site=SITE;render()"><p style="word-break:break-all"><b>${SITE?esc(SITE)+"/?b="+esc(B.slug):"Enter your website address above"}</b></p>${SITE?`<button class="b g s" onclick="navigator.clipboard.writeText('${SITE}/?b=${B.slug}');toast('Link copied')">Copy link</button>`:""}</div><div class="card"><label>Shop name<input value="${esc(B.name)}" onchange="up('barbers','${U.id}',{name:this.value})"></label><label>Description<textarea onchange="up('barbers','${U.id}',{bio:this.value})">${esc(B.bio)}</textarea></label><p><label class="b g s">Upload profile picture<input type="file" accept="image/*" onchange="setImg('avatar',this)"></label> <label class="b g s">Upload banner<input type="file" accept="image/*" onchange="setImg('banner',this)"></label></p></div><button class="b g" onclick="SB.auth.signOut();login()">Log out</button>`};
+ f:`<div class="card"><p class="m">Your website address (wherever you host it)</p><input placeholder="https://yoursite.netlify.app" value="${esc(SITE)}" onchange="SITE=this.value.trim().replace(/[/]$/,'');localStorage.site=SITE;render()"><p style="word-break:break-all"><b>${SITE?esc(SITE)+"/?b="+esc(B.slug):"Enter your website address above"}</b></p>${SITE?`<button class="b g s" onclick="navigator.clipboard.writeText('${SITE}/?b=${B.slug}');toast('Link copied')">Copy link</button>`:""}</div><div class="card"><label>Shop name<input value="${esc(B.name)}" onchange="up('barbers','${U.id}',{name:this.value})"></label><label>Description<textarea onchange="up('barbers','${U.id}',{bio:this.value})">${esc(B.bio)}</textarea></label><p><label class="b g s">Upload profile picture<input type="file" accept="image/*" onchange="setImg('avatar',this)"></label> <label class="b g s">Upload banner<input type="file" accept="image/*" onchange="setImg('banner',this)"></label></p></div><button class="b g" onclick="out()">Log out</button>`};
  $("#app").innerHTML=`<h1>Hi ${esc(B.name)} 👋</h1><div style="margin:12px 0">${[["b","Bookings"],["p","Photos"],["s","Services"],["f","Profile"]].map(([k,l])=>`<button class="ch ${tab==k?"on":""}" onclick="tab='${k}';render()">${l}${k=="b"&&pend.length?" ("+pend.length+")":""}</button>`).join("")}</div>${P[tab]}`}
 </script></body></html>
