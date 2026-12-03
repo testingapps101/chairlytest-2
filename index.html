@@ -10,10 +10,12 @@ input,textarea{width:100%;padding:12px;border-radius:14px;border:1px solid var(-
 .r{display:flex;gap:10px;align-items:center}.th{width:64px;height:64px;border-radius:14px;background:#555 center/cover;flex:none;object-fit:cover}
 #t{position:fixed;left:12px;right:12px;top:12px;max-width:536px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:16px;font-weight:600;transform:translateY(-200%);transition:transform .3s;z-index:9}#t.on{transform:none}
 label.b input{display:none}
-</style></head><body><div id="t"></div><div id="app" class="w"></div>
+</style></head><body><div id="t"></div><div id="app" class="w"><p>Loading…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const SB=supabase.createClient("YOUR_SUPABASE_URL","YOUR_SUPABASE_ANON_KEY");let SITE=localStorage.site||"";
+window.addEventListener("error",e=>{document.getElementById("app").innerHTML="<h3>Something went wrong</h3><p>"+e.message+"</p>"});
+if(typeof supabase==="undefined")document.getElementById("app").innerHTML="<h3>Can’t load</h3><p>Connect to the internet and reopen the app.</p>";
+const SB=supabase.createClient("https://chairlyyes.netlify.app/","sb_publishable_B6ayFlJdAEmrU4IosA0fxQ_A18hgOhv");let SITE=localStorage.site||"";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let U,B,tab="b",D={bk:[],ph:[],sv:[]},tt;
 function toast(m){const t=$("#t");t.textContent=m;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",3500)}
