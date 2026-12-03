@@ -15,7 +15,7 @@ label.b input{display:none}
 <script>
 window.addEventListener("error",e=>{document.getElementById("app").innerHTML="<h3>Something went wrong</h3><p>"+e.message+"</p>"});
 if(typeof supabase==="undefined")document.getElementById("app").innerHTML="<h3>Can’t load</h3><p>Connect to the internet and reopen the app.</p>";
-const SB=supabase.createClient("https://chairlyyes.netlify.app/","sb_publishable_B6ayFlJdAEmrU4IosA0fxQ_A18hgOhv");let SITE=localStorage.site||"";
+const SB=supabase.createClient("https://bomnarlgcaplgbwrcypq.supabase.co/rest/v1/","sb_publishable_B6ayFlJdAEmrU4IosA0fxQ_A18hgOhv");let SITE=localStorage.site||"";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let U,B,tab="b",D={bk:[],ph:[],sv:[]},tt;
 function toast(m){const t=$("#t");t.textContent=m;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",3500)}
