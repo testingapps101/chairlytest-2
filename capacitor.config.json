@@ -1,1 +1,8 @@
-{"appId":"com.chairly.barber","appName":"Chairly Barber","webDir":"www"}
+{
+  "appId": "com.chairly.barber",
+  "appName": "Chairly Barber",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never"
+  }
+}
