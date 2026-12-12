@@ -75,6 +75,10 @@ body::before{background:radial-gradient(60% 40% at 90% -5%,color-mix(in srgb,var
 .sw input:checked+i{background:var(--ink)}.sw input:checked+i::after{background:var(--bg)}
 .av{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--l)}.auth::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 9%,transparent),transparent)}
 .rail button svg{width:34px;height:34px;fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45));transition:fill .25s,transform .25s var(--e)}.rail button.on svg{fill:#ff2d55}.rail button{font-size:12px;gap:3px}.burst svg{width:100px;height:100px;fill:#ff2d55}.burst{font-size:0}
+/* flicker fixes: no always-on full-screen blur or animated glow layers */
+body::before{display:none}.auth::before{animation:none;filter:none;display:none}
+.sheet,.hs div,.pc button,.vol,#t,.rail button{backdrop-filter:none;-webkit-backdrop-filter:none}
+.tabs{will-change:transform;-webkit-transform:translate3d(-50%,0,0);transform:translate3d(-50%,0,0)}
 </style></head><body><div id="t"></div><div id="sh" class="sheet hide" onclick="if(event.target==this)this.classList.add('hide')"></div><div id="bar"></div><div id="app" class="w"><div class="shell"><div class="sk" style="height:36px;width:55%"></div><div class="sk" style="height:170px;margin-top:22px;border-radius:28px"></div><div class="sk" style="height:86px;margin-top:14px"></div><div class="sk" style="height:86px;margin-top:10px"></div></div></div><nav id="nav" class="tabs" hidden></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -197,7 +201,7 @@ function slots(h,d){const x=(h||DH)[new Date(d+"T12:00").getDay()];if(!x)return[
 async function saveHours(h){B.hours=h;await up("barbers",U.id,{hours:h})}
 function setDay(d,on){const h={...(B.hours||DH)};h[d]=on?(h[d]||["09:00","17:00"]):null;saveHours(h).then(render)}
 function setHr(d,i,v){const h={...(B.hours||DH)},x=[...(h[d]||["09:00","17:00"])];x[i]=v;h[d]=x;saveHours(h)}
-async function poll(){if(!B||document.hidden)return;const sig=a=>a.map(b=>b.id+b.status).join(),r=(await SB.from("bookings").select("*").eq("barber_id",U.id).neq("status","declined").order("day").order("slot")).data;if(!r||sig(r)==sig(D.bk))return;const old=new Set(D.bk.map(b=>b.id));D.bk=r;const nw=r.filter(b=>b.status=="pending"&&!old.has(b.id));if(nw.length){toast("🔔 New booking request");const x=nw[0];pushLocal("New booking request",x.customer+" · "+x.service+" · "+dl(x.day)+" "+x.slot)}if(V=="st"&&!PV)render();else navDraw()}
+async function poll(){if(!B||document.hidden)return;const sig=a=>a.map(b=>b.id+b.status).join(),r=(await SB.from("bookings").select("*").eq("barber_id",U.id).neq("status","declined").order("day").order("slot")).data;if(!r||sig(r)==sig(D.bk))return;const old=new Set(D.bk.map(b=>b.id));D.bk=r;const nw=r.filter(b=>b.status=="pending"&&!old.has(b.id));if(nw.length){toast("🔔 New booking request");const x=nw[0];pushLocal("New booking request",x.customer+" · "+x.service+" · "+dl(x.day)+" "+x.slot)}if(V=="st"&&!PV&&tab=="b")render();else navDraw()}
 setInterval(poll,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 async function recheck(id){loadBar(1);toast("Checking…");const{data:r,error:e2}=await SB.functions.invoke("rapid-api",{body:{post_id:id,frames:[]}});loadBar(0);let m=(r&&r.error)||"";if(e2){try{const j=await e2.context.json();m=j.error||""}catch(x){}m=m||e2.message}toast(m?"Review failed: "+String(m).slice(0,80):r.status=="live"?"Posted ✓":r.status=="rejected"?"Not approved: "+(r.note||""):"Waiting: "+(r.note||""));load()}
 function rnd(){const a=new Uint8Array(12);crypto.getRandomValues(a);return[...a].map(x=>x.toString(36).padStart(2,"0")).join("").slice(0,18)}
